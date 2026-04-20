@@ -1,0 +1,60 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum bookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELED
+}
+
+model Student {
+  id        Int       @id @default(autoincrement())
+  name      String
+  email     String    @unique
+  createdAt DateTime  @default(now())
+  updatedAt DateTime?
+  bookings  Booking[]
+
+  @@index([email])
+  @@map("students")
+}
+
+model Tutor {
+  id        Int       @id @default(autoincrement())
+  name      String
+  email     String    @unique
+  bookings  Booking[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime?
+
+  @@index([email])
+  @@map("tutors")
+}
+
+model Booking {
+  id              Int           @id @default(autoincrement())
+  studentId       Int
+  student         Student       @relation(fields: [studentId], references: [id])
+  tutorId         Int
+  tutor           Tutor         @relation(fields: [tutorId], references: [id])
+  startTime       DateTime
+  endTime         DateTime
+  durationMinutes Int
+  status          bookingStatus @default(PENDING)
+  urgent          Boolean       @default(false)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime?
+
+  @@map("bookings")
+}
